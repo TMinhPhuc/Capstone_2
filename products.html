@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập lớn JS - Bán Điện Thoại</title>
+    <link rel="stylesheet" href="./css/products.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <div class="actions">
+                <a href="index.html" class="admin-btn">
+                    <i class="fa-solid fa-user-gear"></i> Trang Admin
+                </a>
+
+                <button id="cartBtn" class="cart-btn">
+                    <i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+                    <span id="cartCount" class="badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">Danh sách sản phẩm</h2>
+        <div id="productList" class="product-grid">
+        </div>
+    </main>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeCart">&times;</span>
+            <h2>Giỏ hàng của bạn</h2>
+
+            <div class="table-responsive">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-tbody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cart-footer">
+                <div class="total-price-wrap">
+                    Tổng tiền: <strong id="totalPrice">0</strong> $
+                </div>
+                <div class="checkout-actions">
+                    <button id="checkoutBtn" class="btn-checkout">Thanh toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.19.0/axios.min.js"
+        integrity="sha512-1PySIDbtpe3dqJixTAKYVuIJFjhCh6B++coWLFxuQh1es5sQo6eMciiiR8ppJQE4/goMfeJgKZN0ajzWWwuCGg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script type="module" src="./js/pages/products.js"></script>
+</body>
+
+</html>
