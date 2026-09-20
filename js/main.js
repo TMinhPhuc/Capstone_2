@@ -1,11 +1,10 @@
-const API_URL = 'https://apistore.cybersoft.edu.vn/api/Product'; 
-
+const productService = new ProductService();
 let productList = [];
 
 const fetchProducts = async () => {
     try {
-        const response = await axios.get(API_URL);
-        productList = response.data.content || response.data; 
+        const response = await productService.getAllProducts();
+        productList = response.data.content || response.data;
         renderTable(productList);
     } catch (error) {
         console.log("Lỗi tải dữ liệu:", error);
@@ -19,9 +18,10 @@ const renderTable = (data) => {
             <tr>
                 <td class="text-center">${item.id}</td>
                 <td class="fw-bold">${item.name}</td>
-                <td class="text-center"><img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/70'" style="width: 70px; height: 70px; object-fit: cover;"></td>
+                <td class="text-center">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null; this.src='https://picsum.photos/70';" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+                </td>
                 <td class="text-danger fw-bold text-end">${Number(item.price).toLocaleString()} đ</td>
-                <!-- Sử dụng description theo chuẩn BE Cybersoft -->
                 <td>${item.description || item.desc || ''}</td>
                 <td class="text-center">
                     <button class="btn btn-warning btn-sm" onclick="editProduct('${item.id}')" data-bs-toggle="modal" data-bs-target="#productModal">
@@ -38,36 +38,39 @@ const renderTable = (data) => {
 };
 
 const addProduct = async () => {
-    if (!validateForm()) return; 
+    if (!validateForm()) return;
 
-    const newProduct = {
-        name: document.getElementById('productName').value,
-        price: document.getElementById('productPrice').value,
-        image: document.getElementById('productImage').value,
-        description: document.getElementById('productDesc').value 
-    };
+    const name = document.getElementById('productName').value;
+    const price = Number(document.getElementById('productPrice').value); 
+    const image = document.getElementById('productImage').value;
+    const description = document.getElementById('productDesc').value;
+
+    const newProduct = new Product("", name, price, image, description);
+    
+    delete newProduct.id; 
 
     try {
-        await axios.post(API_URL, newProduct);
+        await productService.addProduct(newProduct);
         alert('Thêm sản phẩm thành công!');
         bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
         fetchProducts(); 
     } catch (error) {
-        console.log(error);
-        alert('Có lỗi xảy ra khi thêm sản phẩm!');
+        const errorMsg = error.response?.data?.content || error.response?.data?.message || 'Lỗi dữ liệu!';
+        console.log("Lỗi Thêm:", error.response?.data);
+        alert('Thêm thất bại: ' + errorMsg);
     }
 };
-
 
 const deleteProduct = async (id) => {
     if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
         try {
-            await axios.delete(`${API_URL}/${id}`);
+            await productService.deleteProduct(id);
             alert('Xóa thành công!');
             fetchProducts();
         } catch (error) {
-            console.log("lỗi : ", error.response?.data || error);
-            alert('Có lỗi xảy ra khi xóa!');
+            const errorMsg = error.response?.data?.content || 'Lỗi không xác định';
+            console.log("Lỗi Xóa: ", error.response?.data || error);
+            alert('Xóa thất bại: ' + errorMsg);
         }
     }
 };
@@ -79,9 +82,9 @@ const editProduct = async (id) => {
     document.getElementById('productModalLabel').innerHTML = "Cập Nhật Sản Phẩm";
 
     try {
-        const response = await axios.get(`${API_URL}/getbyid?id=${id}`);
-        const sp = response.data.content || response.data; 
-        
+        const response = await productService.getProductById(id);
+        const sp = response.data.content || response.data;
+
         document.getElementById('productId').value = sp.id;
         document.getElementById('productName').value = sp.name;
         document.getElementById('productPrice').value = sp.price;
@@ -96,23 +99,22 @@ const updateProduct = async () => {
     if (!validateForm()) return;
 
     const id = document.getElementById('productId').value;
-    const updatedData = {
-        id: id, 
-        name: document.getElementById('productName').value,
-        price: document.getElementById('productPrice').value,
-        image: document.getElementById('productImage').value,
-        description: document.getElementById('productDesc').value
-    };
+    const name = document.getElementById('productName').value;
+    const price = Number(document.getElementById('productPrice').value); // Ép kiểu Số
+    const image = document.getElementById('productImage').value;
+    const description = document.getElementById('productDesc').value;
+
+    const updatedData = new Product(id, name, price, image, description);
 
     try {
-        await axios.put(`${API_URL}/updateProduct`, updatedData); 
-
+        await productService.updateProduct(updatedData);
         alert('Cập nhật thành công!');
         bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
         fetchProducts();
     } catch (error) {
-        console.log(error);
-        alert('Cập nhật thất bại!');
+        const errorMsg = error.response?.data?.content || error.response?.data?.message || 'Lỗi dữ liệu!';
+        console.log("Lỗi Cập Nhật:", error.response?.data);
+        alert('Cập nhật thất bại: ' + errorMsg);
     }
 };
 
@@ -138,7 +140,6 @@ const validateForm = () => {
     return isValid;
 };
 
-// tìm kiếm
 const searchProduct = () => {
     const keyword = document.getElementById('searchInput').value.toLowerCase();
     const filteredData = productList.filter((item) => 
@@ -147,7 +148,6 @@ const searchProduct = () => {
     renderTable(filteredData);
 };
 
-// sắp xếp giá
 const sortProduct = () => {
     const sortVal = document.getElementById('sortSelect').value;
     let sortedData = [...productList]; 
@@ -161,7 +161,6 @@ const sortProduct = () => {
     renderTable(sortedData);
 };
 
-// reset
 const resetForm = () => {
     document.getElementById('productForm').reset();
     document.getElementById('productId').value = ''; 
