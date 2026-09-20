@@ -14,6 +14,7 @@ async function reloadProducts() {
     try {
         products = await getAllProuducts();
         renderProduct(products);
+        resetCartCount();
     }
     catch(err) {
         console.log(err)
@@ -65,6 +66,7 @@ function reloadCart() {
     let cartItems = getLocalCartItems();
     renderCart(cartItems);
     configCartItem();
+    resetCartCount();
 }
 
 function renderCart(cartItems) {
@@ -113,6 +115,7 @@ function getLocalCartItems() {
 
 function setLocalCartItems(cartItems) {
     localStorage.setItem("cartItems", JSON.stringify(cartItems));
+    resetCartCount()
 }
 
 function reduceCartItem(id) {
@@ -143,6 +146,7 @@ function deleteCartItem(id) {
     let index = cartItems.findIndex(cartItem => cartItem.product.id == id);
     cartItems.splice(index, 1);
     setLocalCartItems(cartItems);
+    reloadCart();
 }
 
 function setTotalPrice() {
@@ -191,6 +195,13 @@ function addToCart(id) {
         arr.push(new CartItem(product, 1));
         localStorage.setItem( 'cartItems', JSON.stringify(arr) );
     }
+    resetCartCount()
+}
+
+function resetCartCount() {
+    let countIcon = document.querySelector("#cartCount");
+    let cartItems = getLocalCartItems();
+    countIcon.innerText = cartItems.length.toString();
 }
 
 reloadProducts();
